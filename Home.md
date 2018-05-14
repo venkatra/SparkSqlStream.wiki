@@ -26,3 +26,21 @@ The "SparkSqlStream" is an example project meant to demonstrate as to how to imp
  streaming (ex: recovery ,rollback). These, if needed, should be done by the implementor. 
  * This repo will not necessarily be maintained for future releases/versions of spark. Feel free to take it and 
  explore/enhance at your own will and needs.
+
+# Implementing the source
+## Source : RandomAlphaStreamSource
+  The code for this is found in the implementation class _org.apache.spark.sql.execution.streaming.RandomAlphaStreamSource_. To start of ignore the fact that this class is an extension of _org.apache.spark.sql.execution.streaming.DontCareRecoveryStreamSourceBase_; i just abstracted some of the basic code to this base class _DontCareRecoveryStreamSourceBase_.
+
+When implementing a Sql Stream source; you basically start of by extending _org.apache.spark.sql.execution.streaming.Source_ trait. The RandomAlphaStreamSource will be instantiated with the _SQLContext_ at run time. 
+
+The 
+### Initialization
+There is no concept of a "initialize" method in the base class; it is left upon the implementation specific. Hence we declare a "initialize" method and invoke it in the class.
+
+#### PUT THE INITIALIZE METHOD CALL IMAGE HERE ####
+
+In the initialization you would  
+
+
+
+ 
