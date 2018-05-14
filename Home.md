@@ -27,19 +27,40 @@ The "SparkSqlStream" is an example project meant to demonstrate as to how to imp
  * This repo will not necessarily be maintained for future releases/versions of spark. Feel free to take it and 
  explore/enhance at your own will and needs.
 
+***
+
 # Implementing the source
 ## Source : RandomAlphaStreamSource
-  The code for this is found in the implementation class _org.apache.spark.sql.execution.streaming.RandomAlphaStreamSource_. To start of ignore the fact that this class is an extension of _org.apache.spark.sql.execution.streaming.DontCareRecoveryStreamSourceBase_; i just abstracted some of the basic code to this base class _DontCareRecoveryStreamSourceBase_.
+  The code for this is found in the implementation class _org.apache.spark.sql.execution.streaming.RandomAlphaStreamSource_. The "RandomAlphaStreamSource" is a source which would generate a stream which contains 
+* timestamp : The time when the record was generated.
+* value : A random alphanumeric character.
 
-When implementing a Sql Stream source; you basically start of by extending _org.apache.spark.sql.execution.streaming.Source_ trait. The RandomAlphaStreamSource will be instantiated with the _SQLContext_ at run time. 
+To start of ignore the fact that this class is an extension of _org.apache.spark.sql.execution.streaming.DontCareRecoveryStreamSourceBase_ (i just abstracted some of the basic code to this base class _DontCareRecoveryStreamSourceBase_).
 
-The 
+ When implementing a Sql Stream source; you basically start of by extending _org.apache.spark.sql.execution.streaming.Source_ trait. The RandomAlphaStreamSource will be instantiated with the _SQLContext_ at run time. As an analogy, the source functions similar to Kafka (commit log) processing. 
+
+The custom source would be queried, by the caller, to return message between a "start" and "end" offset. This means that there is no direct interaction between the caller and the stream itself. The custom source would thus have to have an internal buffer of message received from the stream or in other words a sort synchronized queue. messages should ideally be cleared from this buffer only when the "commit" method is called.
+
 ### Initialization
 There is no concept of a "initialize" method in the base class; it is left upon the implementation specific. Hence we declare a "initialize" method and invoke it in the class.
 
 #### PUT THE INITIALIZE METHOD CALL IMAGE HERE ####
 
-In the initialization you would  
+In the initialization you can typically do the following
+* Connect to the actual stream (ex: socket)
+* Instantiate and initialize a holding buffer.
+* Instantiate a thread which will listen to the stream and populate the buffer.
+* Initialize the variable where offset is kept track off.
+
+In the "RandomAlphaStreamSource" there is no specific resource/stream to connect too, however a generator thread "RandomStringGenerator" is created. This thread will execute a code that will generate a record and populate the internal buffer. To control the speed at which messages get added to the buffer; i have put a sleep of 2ms between new record generation and appending to the buffer. The code also updates the offset variable "currentOffset", which keeps track of the offset.
+
+#### PUT THE initialize_method_impl IMAGE HERE ####
+
+
+
+
+
+ 
 
 
 
